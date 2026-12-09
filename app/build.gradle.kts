@@ -1,3 +1,5 @@
+import java.net.URI
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -61,9 +63,9 @@ val descargarTessdata by tasks.registering {
         for (idioma in listOf("spa", "eng")) {
             val f = File(destino, "$idioma.traineddata")
             if (f.exists() && f.length() > 0) continue
-            val url = java.net.URI("https://github.com/tesseract-ocr/tessdata_fast/raw/main/$idioma.traineddata").toURL()
+            val url = URI("https://github.com/tesseract-ocr/tessdata_fast/raw/main/$idioma.traineddata").toURL()
             logger.lifecycle("Descargando $url")
-            url.openStream().use { entrada -> f.outputStream().use { salida -> entrada.copyTo(salida) } }
+            url.openStream().use { entrada: java.io.InputStream -> f.outputStream().use { salida -> entrada.copyTo(salida) } }
         }
     }
 }
