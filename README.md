@@ -10,7 +10,8 @@ Esta App se paso de version WEB con complementos a Android nativo con Claude com
 - 📷 **Escanea con la cámara** o importa fotos de la galería (también desde *Compartir → LibreScan*).
 - 📐 **Detecta la hoja sola** y te deja **ajustar las 4 esquinas** con el dedo, con lupa para precisión. Endereza la perspectiva.
 - 🎨 **Filtros de documento**: Original, Mejorado (papel blanco y sin sombras), **Grises** y **Blanco y negro**, con control de intensidad. Girar páginas.
-- 📄 **Exporta a PDF** (igual a la foto, A4, Carta u Oficio; tres calidades). Guarda o comparte directo por WhatsApp, correo, etc.
+- 📄 **PDF o imágenes JPG** (igual a la foto, A4, Carta u Oficio; tres calidades).
+- 📤 **Envía o guarda** directo por WhatsApp, Telegram, correo o Google Drive, con cualquier otra app del teléfono, o guárdalo en el teléfono o en tu nube (Drive, OneDrive…).
 - 🔤 **OCR sin conexión** (español e inglés) con Tesseract: extrae el texto, corrígelo, cópialo o compártelo.
 - 🔒 **Privacidad total**: la app **no pide permiso de Internet**. Tus documentos nunca salen del teléfono.
 
@@ -68,6 +69,10 @@ Lee [CONTRIBUTING.md](CONTRIBUTING.md) para empezar.
 ## Firma del APK
 
 Los APK de este repositorio se firman con una clave **pública de la comunidad** (`app/librescan-comunidad.keystore`, contraseña `librescan`), para que cualquier compilación se instale como actualización de la anterior. Esto es cómodo, pero significa que **cualquiera podría firmar una versión modificada con la misma clave**: instala LibreScan solo desde este repositorio. Más adelante conviene pasar a una clave privada guardada en los *secrets* de GitHub.
+
+## Autor
+
+Creado por **JC Ruiz**. Pasado de app web a Android nativo con la ayuda de Claude (IA de Anthropic).
 
 ## Licencia
 

@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -20,7 +21,9 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
 
-enum class Pantalla { INICIO, ESQUINAS, FILTRO, TEXTO }
+enum class Pantalla { INICIO, ESQUINAS, FILTRO, TEXTO, ACERCA }
+
+enum class Formato(val etiqueta: String) { PDF("PDF"), JPG("Imágenes JPG") }
 
 enum class TamanoHoja(val etiqueta: String, val ancho: Float, val alto: Float) {
     AJUSTAR("Igual a la foto", 595f, 0f),
@@ -259,41 +262,79 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         ultimaBorrada = null
     }
 
-    // ---------- PDF ----------
+    // ---------- Enviar o guardar ----------
 
-    suspend fun escribirPdf(destino: Uri, tamano: TamanoHoja, calidad: Int): Boolean {
-        ocupado = "Creando PDF…"
-        return try {
-            withContext(Dispatchers.IO) {
-                val lista = paginasPdf(tamano, calidad)
-                ctx.contentResolver.openOutputStream(destino)?.use { PdfJpeg.escribir(it, lista) }
-                    ?: throw IllegalStateException("No se pudo escribir el archivo")
-            }
-            aviso = Aviso("PDF guardado")
-            true
-        } catch (t: Throwable) {
-            aviso = Aviso("No se pudo crear el PDF")
-            false
-        } finally {
-            ocupado = null
-        }
-    }
-
-    suspend fun pdfParaCompartir(nombre: String, tamano: TamanoHoja, calidad: Int): File? {
-        ocupado = "Creando PDF…"
+    /**
+     * Prepara los archivos a enviar en la caché: un PDF, o una imagen JPG por página.
+     * Devuelve null si algo falla (y deja un aviso).
+     */
+    suspend fun prepararArchivos(nombre: String, formato: Formato, tamano: TamanoHoja, calidad: Int): List<File>? {
+        ocupado = if (formato == Formato.PDF) "Creando PDF…" else "Preparando imágenes…"
         return try {
             withContext(Dispatchers.IO) {
                 val dir = File(ctx.cacheDir, "compartir").apply {
                     deleteRecursively()
                     mkdirs()
                 }
-                val archivo = File(dir, "$nombre.pdf")
-                archivo.outputStream().use { PdfJpeg.escribir(it, paginasPdf(tamano, calidad)) }
-                archivo
+                if (formato == Formato.PDF) {
+                    val archivo = File(dir, "$nombre.pdf")
+                    archivo.outputStream().use { PdfJpeg.escribir(it, paginasPdf(tamano, calidad)) }
+                    listOf(archivo)
+                } else {
+                    val lista = paginas.toList()
+                    lista.mapIndexed { i, p ->
+                        val bmp = BitmapFactory.decodeFile(p.salida.absolutePath)
+                            ?: throw IllegalStateException("Página ilegible")
+                        val sufijo = if (lista.size > 1) " - ${i + 1}" else ""
+                        val archivo = File(dir, "$nombre$sufijo.jpg")
+                        ImageOps.guardarJpeg(bmp, archivo, calidad)
+                        archivo
+                    }
+                }
             }
         } catch (t: Throwable) {
-            aviso = Aviso("No se pudo crear el PDF")
+            aviso = Aviso("No se pudo preparar el archivo")
             null
+        } finally {
+            ocupado = null
+        }
+    }
+
+    /** Copia un archivo preparado al destino que eligió la persona (teléfono, Drive u otra nube). */
+    suspend fun guardarEn(destino: Uri, archivo: File) {
+        ocupado = "Guardando…"
+        try {
+            withContext(Dispatchers.IO) {
+                ctx.contentResolver.openOutputStream(destino)?.use { salida ->
+                    archivo.inputStream().use { it.copyTo(salida) }
+                } ?: throw IllegalStateException("No se pudo escribir")
+            }
+            aviso = Aviso("Guardado")
+        } catch (t: Throwable) {
+            aviso = Aviso("No se pudo guardar")
+        } finally {
+            ocupado = null
+        }
+    }
+
+    /** Guarda varias imágenes dentro de una carpeta elegida con el selector de Android. */
+    suspend fun guardarEnCarpeta(carpeta: Uri, archivos: List<File>) {
+        ocupado = "Guardando…"
+        try {
+            withContext(Dispatchers.IO) {
+                val raiz = DocumentsContract.buildDocumentUriUsingTree(carpeta, DocumentsContract.getTreeDocumentId(carpeta))
+                for (archivo in archivos) {
+                    val tipo = if (archivo.name.endsWith(".pdf")) "application/pdf" else "image/jpeg"
+                    val nuevo = DocumentsContract.createDocument(ctx.contentResolver, raiz, tipo, archivo.name)
+                        ?: throw IllegalStateException("No se pudo crear ${archivo.name}")
+                    ctx.contentResolver.openOutputStream(nuevo)?.use { salida ->
+                        archivo.inputStream().use { it.copyTo(salida) }
+                    }
+                }
+            }
+            aviso = Aviso(if (archivos.size == 1) "Guardado" else "${archivos.size} imágenes guardadas")
+        } catch (t: Throwable) {
+            aviso = Aviso("No se pudo guardar")
         } finally {
             ocupado = null
         }
@@ -353,11 +394,15 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun abrirAcerca() {
+        pantalla = Pantalla.ACERCA
+    }
+
     fun atras() {
         when (pantalla) {
             Pantalla.FILTRO -> volverAEsquinas()
             Pantalla.ESQUINAS -> cancelarEdicion()
-            Pantalla.TEXTO -> pantalla = Pantalla.INICIO
+            Pantalla.TEXTO, Pantalla.ACERCA -> pantalla = Pantalla.INICIO
             Pantalla.INICIO -> Unit
         }
     }

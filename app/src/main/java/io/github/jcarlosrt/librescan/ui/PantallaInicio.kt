@@ -116,6 +116,7 @@ fun PantallaInicio(vm: ScanViewModel) {
             TopAppBar(
                 title = { Text("LibreScan", fontWeight = FontWeight.Bold) },
                 actions = {
+                    TextButton(onClick = { vm.abrirAcerca() }) { Text("Acerca de") }
                     val n = vm.paginas.size
                     Text(
                         if (n == 1) "1 página" else "$n páginas",
@@ -137,7 +138,7 @@ fun PantallaInicio(vm: ScanViewModel) {
                     onClick = { mostrarPdf = true },
                     enabled = vm.paginas.isNotEmpty(),
                     modifier = Modifier.weight(1f).padding(start = 6.dp, end = 8.dp),
-                ) { Text("Crear PDF") }
+                ) { Text("Enviar o guardar") }
             }
         },
     ) { pad ->
@@ -191,7 +192,7 @@ fun PantallaInicio(vm: ScanViewModel) {
         }
     }
 
-    if (mostrarPdf) DialogoPdf(vm, ctx) { mostrarPdf = false }
+    if (mostrarPdf) DialogoEnviar(vm) { mostrarPdf = false }
 }
 
 @Composable
@@ -221,70 +222,3 @@ private fun Vacio(modifier: Modifier, onFoto: () -> Unit, onGaleria: () -> Unit)
         OutlinedButton(onClick = onGaleria, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text("Desde galería", fontSize = 17.sp) }
     }
 }
-
-@Composable
-private fun DialogoPdf(vm: ScanViewModel, ctx: Context, cerrar: () -> Unit) {
-    val scope = rememberCoroutineScope()
-    var nombre by rememberSaveable { mutableStateOf(nombrePorDefecto()) }
-    var tamano by rememberSaveable { mutableStateOf(TamanoHoja.AJUSTAR) }
-    var calidad by rememberSaveable { mutableStateOf(85) }
-    val nombreLimpio = nombre.trim().replace(Regex("[^\\p{L}\\p{N} ._-]"), "").ifBlank { nombrePorDefecto() }
-
-    val guardar = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
-        if (uri != null) scope.launch { if (vm.escribirPdf(uri, tamano, calidad)) cerrar() }
-    }
-
-    AlertDialog(
-        onDismissRequest = cerrar,
-        title = { Text("Crear PDF") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = nombre,
-                    onValueChange = { nombre = it },
-                    label = { Text("Nombre del archivo") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text("Tamaño de hoja", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TamanoHoja.entries.take(2).forEach { t ->
-                        FilterChip(selected = tamano == t, onClick = { tamano = t }, label = { Text(t.etiqueta) })
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TamanoHoja.entries.drop(2).forEach { t ->
-                        FilterChip(selected = tamano == t, onClick = { tamano = t }, label = { Text(t.etiqueta) })
-                    }
-                }
-                Text("Calidad", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(70 to "Liviano", 85 to "Normal", 95 to "Alta").forEach { (q, etiqueta) ->
-                        FilterChip(selected = calidad == q, onClick = { calidad = q }, label = { Text(etiqueta) })
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            Button(onClick = { guardar.launch("$nombreLimpio.pdf") }) { Text("Guardar") }
-        },
-        dismissButton = {
-            TextButton(onClick = {
-                scope.launch {
-                    val archivo = vm.pdfParaCompartir(nombreLimpio, tamano, calidad) ?: return@launch
-                    val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", archivo)
-                    val envio = Intent(Intent.ACTION_SEND).apply {
-                        type = "application/pdf"
-                        putExtra(Intent.EXTRA_STREAM, uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    ctx.startActivity(Intent.createChooser(envio, "Compartir PDF"))
-                    cerrar()
-                }
-            }) { Text("Compartir") }
-        },
-    )
-}
-
-private fun nombrePorDefecto(): String =
-    "Escaneo " + SimpleDateFormat("yyyy-MM-dd HH-mm", Locale.getDefault()).format(Date())

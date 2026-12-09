@@ -31,6 +31,7 @@ fun App(vm: ScanViewModel) {
         Pantalla.ESQUINAS -> PantallaEsquinas(vm)
         Pantalla.FILTRO -> PantallaFiltro(vm)
         Pantalla.TEXTO -> PantallaTexto(vm)
+        Pantalla.ACERCA -> PantallaAcerca(vm)
     }
 
     val ocupado = vm.ocupado
