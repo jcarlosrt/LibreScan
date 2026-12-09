@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- hoja ligeramente inclinada -->
+    <path android:fillColor="#FFFFFF" android:pathData="M38,32 L71,29 L74,78 L41,81 Z" />
+    <path android:strokeColor="#9AA0A6" android:strokeWidth="2.4" android:strokeLineCap="round"
+        android:pathData="M45,41 L64,39.3 M45.5,48 L66.5,46.2 M46,55 L62,53.6 M46.5,62 L67.3,60.2 M47,69 L58,68" />
+    <!-- esquinas para ajustar -->
+    <path android:strokeColor="#FF4D2E" android:strokeWidth="2.6"
+        android:pathData="M34,32 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M67,29 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M70,78 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M37,81 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+</vector>
