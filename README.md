@@ -2,9 +2,10 @@
 
 **Escáner de documentos libre para Android.** Sin anuncios, sin suscripciones, sin rastreadores y sin necesidad de Internet.
 
-Nació porque casi todos los escáneres de la tienda son de pago o están llenos de publicidad, y el antiguo Microsoft Lens, que hacía bien lo básico, ya no es lo que era. LibreScan quiere hacer eso mismo, bien hecho y para todos.
+Nació porque casi todos los escáneres de la tienda son de pago o están llenos de publicidad.
+Esta App se paso de version WEB con complementos a Android nativo con Claude como ayudante.
 
-## Qué hace
+# Qué hace
 
 - 📷 **Escanea con la cámara** o importa fotos de la galería (también desde *Compartir → LibreScan*).
 - 📐 **Detecta la hoja sola** y te deja **ajustar las 4 esquinas** con el dedo, con lupa para precisión. Endereza la perspectiva.
