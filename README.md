@@ -37,7 +37,7 @@ Por consola (JDK 17 y Android SDK instalados):
 
 La primera compilación descarga los modelos de OCR (`spa`, `eng` de [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast)) a `app/src/main/assets/tessdata/`.
 
-Cada `push` a `main` compila el APK en GitHub Actions. Para publicar una versión: crea una etiqueta `vX.Y.Z` (por ejemplo `git tag v0.2.0 && git push --tags`) y el APK aparecerá en Releases.
+Cada `push` a `main` compila el APK en GitHub Actions. Para publicar una versión: en GitHub, *Releases → Draft a new release*, crea la etiqueta `vX.Y.Z` y publícala (o haz `git tag v0.2.0 && git push --tags`). El APK se adjunta solo en unos minutos.
 
 ## Cómo está hecho
 
